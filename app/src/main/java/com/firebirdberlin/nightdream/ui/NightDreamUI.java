@@ -907,6 +907,7 @@ public class NightDreamUI {
         // handle outdated weather data
         WeatherEntry entry = settings.getWeatherEntry();
         if (!entry.isValid()) {
+            clockLayout.showWeather(false);
             clockLayout.clearWeather();
         }
     }
@@ -946,14 +947,15 @@ public class NightDreamUI {
 
         clockLayout.setShowDivider(settings.getShowDivider(layoutId));
         clockLayout.setMirrorText(settings.clockLayoutMirrorText);
+        WeatherEntry weatherEntry = settings.getWeatherEntry();
+        boolean showWeather = settings.shallShowWeather() && weatherEntry.isValid();
         clockLayout.showDate(settings.showDate);
         clockLayout.showCalendarEvents(settings.getShowCalendarEvents(layoutId));
-        clockLayout.showWeather(settings.shallShowWeather());
+        clockLayout.showWeather(showWeather);
         clockLayout.setWeatherIconSizeFactor(settings.getWeatherIconSizeFactor(layoutId));
-        clockLayout.showPollenExposure(settings.shallShowWeather() && settings.showPollen);
+        clockLayout.showPollenExposure(showWeather && settings.showPollen);
         clockLayout.showMediaStyleLayout(Settings.showMediaStyleNotification(mContext));
         Configuration config = getConfiguration();
-        WeatherEntry weatherEntry = settings.getWeatherEntry();
         clockLayout.update(weatherEntry, false);
         clockLayout.updateLayout(clockLayoutContainer.getWidth(), config);
 
@@ -2039,6 +2041,7 @@ public class NightDreamUI {
     public void weatherDataUpdated(Context context) {
         Log.d(TAG, "weatherDataUpdated");
         WeatherEntry entry = settings.getWeatherEntry();
+        clockLayout.showWeather(settings.shallShowWeather() && entry.isValid());
         clockLayout.update(entry, false);
         updatePollenExposure(entry);
         ClockWidgetProvider.updateAllWidgets(context);
