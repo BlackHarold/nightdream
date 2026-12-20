@@ -1,68 +1,146 @@
-# nightdream
-Open-source clock, screensaver & radio with dynamic brightness & custom features. Trusted and actively developed since 2013.
+# NightDream — Android 6 / bedside fork
 
-> **Android 6 / bedside fork:** see [README-ANDROID6.md](README-ANDROID6.md) for the Android 6 (API 23) wall-clock build, screenshots and sideload APK. / Форк для Android 6 и настенных часов — описание и скриншоты в [README-ANDROID6.md](README-ANDROID6.md).
+Форк [NightDream](https://github.com/firebirdberlin/nightdream) (ветка
+[`android-6-legacy`](https://github.com/BlackHarold/nightdream/tree/android-6-legacy)),
+собранный для старого планшета на Android 6 в роли настенных часов с радио и погодой.
+Проверен на **Lenovo TAB 2 A10-70L** (Android 6.0, 10,1″, 1920×1200), без сервисов
+Google используется сборка `noGms`.
 
-<div align="center" style="display: flex; gap: 12px; justify-content: center; align-items: center;">
-  <a href="https://play.google.com/store/apps/details?id=com.firebirdberlin.nightdream">
-    <img src="docs/google-play-badge.png" height="75" alt="Google Play">
-  </a>
-</div>
+История официальных прошивок Lenovo для этой модели (Android 4.4 → 5.0 → 6.0),
+даты выхода и как обновить планшет до Android 6, если он ещё не обновлён, —
+[в посте на 4PDA](https://4pda.to/forum/index.php?showtopic=687227&st=7720#entry146594906).
 
-[![Digital Clock & Night Clock Downloads](https://www.appbrain.com/shield/com.firebirdberlin.nightdream.svg)](https://www.appbrain.com/app/digital-clock-night-clock/com.firebirdberlin.nightdream)
+Оригинальный README апстрима (на английском): [README-UPSTREAM.md](README-UPSTREAM.md).
 
-![image](docs/demoxl.png)
+![Главный экран](docs/android6/screenshot-clock.png)
 
-An open-source desk clock and screensaver, perfect for day and night. Actively maintained and refined since 2013, it shows a digital clock with auto-brightness, battery level, date, and notifications. Night mode offers a dark display (pure black on AMOLED). Adjust font size with a two-finger zoom.
+<img src="docs/android6/screenshot-portrait.png" width="320" alt="Вертикальная ориентация">
 
-## Customizable Design
-Adapt colors, fonts, and analog watch faces. Resize the clock with a two-finger zoom.
+![Воспроизведение радио](docs/android6/screenshot-radio.png)
+![Редактирование станции](docs/android6/screenshot-station-dialog.png)
 
-## Widgets
-Add a clock widget to your home screen.
+## English summary
 
-## Screensaver (Daydream)
-Use as a screensaver on Android 4.2+. The screen can turn off at night and reactivate based on light or sound.
+A community fork of NightDream focused on Android 6 (API 23) wall-clock tablets.
+The tested device is a Lenovo TAB 2 A10-70L (Android 6.0, 1920×1200) running the
+`noGms` build without Google services. It adds an Android 6-compatible build and
+bundled legacy CA certificates, manual weather city selection, a bold centred clock
+with a persistent radio bar (transport controls on the left, scrollable station
+buttons in the middle, “+” on the right), up to 12 radio slots with 8 preloaded
+non-stop stations, and a few Android 6 stability fixes. Lenovo firmware history
+and Android 6 update notes are collected in
+[this 4PDA post](https://4pda.to/forum/index.php?showtopic=687227&st=7720#entry146594906)
+(in Russian). See
+[Releases](https://github.com/BlackHarold/nightdream/releases) for the sideloadable
+APK. Licensed under **GPL-3.0**, same as upstream. Screenshots are in
+[`docs/android6`](docs/android6).
 
-## Alarms & Radio
-Set quick alarms with a swipe. Listen to internet radio stations and use them for your alarm. The app can manage Wi-Fi for uninterrupted streaming.
+## Что изменено по сравнению с upstream
 
-## Smart Home Integration
-Connect to your AVM smart home environment.
+- **Сборка под Android 6 (API 23):** `minSdk` снижен с 24 до 23, зависимости
+  подобраны так, чтобы собираться и работать на Android 6; исправлен краш
+  `stopForeground(int)` в `RadioStreamService` (используется
+  `ServiceCompat.stopForeground`).
+- **Сертификаты для старого Android:** в приложение вшиты корневые сертификаты
+  ISRG Root X1 и HARICA RootCA 2015. Они добавляются в доверенные для текущего
+  процесса, поэтому HTTPS-запросы погоды, геокодинга, поиска радио и потоки
+  работают на Android 6 без обновления системного хранилища.
+- **Часы:** жирный шрифт Roboto Bold, увеличенные цифры; блок «часы + дата +
+  погода» автоматически центрируется между верхом экрана и верхом панели радио
+  (пересчёт при изменении размера/плотности, в том числе при повороте в
+  портретную ориентацию); убраны случайные перемещения часов и перетаскивание;
+  убран ежеминутный `hideSystemUI`/смена ориентации, из-за которого экран
+  кратко мигал.
+- **Погода:** ручной выбор города в настройках погоды; автоматическое определение
+  местоположения — отдельный переключатель с разовым запросом разрешения
+  (на устройствах без рабочего сетевого провайдера геолокации им не пользуемся);
+  пустые блоки погоды не показываются; значения по умолчанию для настенного
+  сценария (погода и раскладка часов включены).
+- **Радио:** постоянная панель под часами — транспорт `◀ |= play/pause = ▶`
+  слева, список станций по центру с горизонтальной прокруткой, кнопка `+`
+  всегда справа. До **12 слотов**, предзагружено 8 нон-стоп станций
+  («Радио Рекорд», Record Deep, Trancemission, Russian Mix, Eurodance,
+  Chill-Out, Classix и «Детское радио»). Добавление станции — по `+`,
+  изменение и удаление — долгим нажатием на станцию. Если все 12 слотов заняты,
+  `+` предлагает выбрать заменяемую станцию. Старая нижняя радиопанель больше не
+  выезжает автоматически при воспроизведении.
+- **Буфер ExoPlayer:** 15–45 с, чтобы потоки не рвались на старом железе.
 
-## Battery Status
-See the estimated time until fully charged.
+## Установка
 
-## Notifications
-Display notifications from your favorite apps (requires Notification Access).
+Готовый APK лежит в разделе
+[**Releases**](https://github.com/BlackHarold/nightdream/releases) (файл
+`nightdream-2.11.49-android6-nogms.apk`):
 
-## Weather
-Show current weather and a 5-day forecast from providers like OpenWeatherMap, Bright Sky, and Met.no.
+1. Скачайте APK на планшет или установите по ADB:
+   `adb install -r nightdream-2.11.49-android6-nogms.apk`.
+2. При установке с планшета разрешите установку из неизвестных источников.
+3. Пакет: `com.firebirdberlin.nightdream.noGms` (сборка без Google-сервисов,
+   отдельный пакет, может стоять рядом с версией из Play Store). APK подписан
+   debug-ключом и предназначен для сайдлоада, не для публикации в Play Store.
+4. При первом запуске выберите город в настройках погоды и при необходимости
+   добавьте/отредактируйте радиостанции.
 
-## Extra Features
-* Built-in flashlight.
+### Сборка из исходников
 
-## Open Source & Donations
-Nightdream is free, open-source software. The source code is available for review. Support development through donations.
+Нужны JDK (проверено с JDK 25) и Android SDK. В корне репозитория на ветке
+`android-6-legacy`:
 
-<div style="text-align: center;">
-<a href="https://www.buymeacoffee.com/firebirdberlin"><img alt="Buy Me A Coffee" src="https://img.shields.io/badge/Buy%20Me%20A%20Coffee-firebirdberlin-orange?style=for-the-badge&logo=buymeacoffee" height="30"></a>
-<a href="https://github.com/sponsors/firebirdberlin"><img alt="GitHub Sponsors" src="https://img.shields.io/badge/GitHub%20Sponsors-firebirdberlin-purple?style=for-the-badge&logo=github" height="30"></a>
-</div>
+```bash
+./gradlew :app:assembleNoGmsRelease
+```
 
-## Permissions Explained
-* **FOREGROUND_SERVICE:** Play radio in the background.
-* **READ_CALENDAR:** Access calendar events to highlight them on the clock.
-* **MODIFY_AUDIO_SETTINGS:** Silence device in night mode.
-* **WAKE_LOCK:** Keep screen on or wake device for alarms.
-* **READ_EXTERNAL_STORAGE:** Use custom background images.
-* **INTERNET & ACCESS_NETWORK_STATE:** For weather, radio, and crash reports.
-* **RECEIVE_BOOT_COMPLETED:** Reschedule alarms after reboot.
-* **VIBRATE:** Vibrate for alarms.
-* **SET_ALARM, USE_EXACT_ALARM, & SCHEDULE_EXACT_ALARM:** Set alarms.
-* **ACCESS_COARSE_LOCATION:** Get weather for your location.
-* **POST_NOTIFICATIONS:** Show alarm notifications.
-* **READ_MEDIA_AUDIO:** Use custom alarm sounds.
-* **SYSTEM_ALERT_WINDOW:** Display clock over other apps.
-* **FLASHLIGHT:** Use the flashlight.
-* **ACCESS_NOTIFICATION_POLICY:** Control Do Not Disturb.
+APK появится в `app/build/outputs/apk/noGms/release/app-noGms-release.apk`.
+Для сборки под другую старую версию Android можно менять только код в ветке
+`android-6-legacy`; upstream-ветка `master` не затрагивается.
+
+## Настройка для настенных часов
+
+- **Погода:** «Погода» → «Прогноз погоды на 5 дней» → «Предпочтения» →
+  «Место для прогноза погоды» → «Строка поиска» (или кнопка поиска в диалоге
+  выбора места). Автоопределение оставьте выключенным, если на устройстве не
+  работает геолокация.
+- **Радио:** нажмите станцию для воспроизведения/паузы; `◀`/`▶` переключают
+  соседние станции; `+` открывает диалог добавления станции в свободный слот;
+  долгое нажатие (~1 с) на станции открывает окно «Изменить радио-станцию» с
+  кнопками «Удалить», «Отмена», «ОК».
+- **Яркость:** потяните пальцем по верхней полосе после касания экрана или
+  откройте «Предпочтения» → «Яркость» → «Предел яркости». Автояркость по датчику
+  света работает только при наличии датчика освещённости; адаптация по
+  расписанию (день/ночь) в эту версию не входит.
+- **Проверено на Lenovo TAB 2 A10-70L:** для комфортного масштаба на этом
+  планшете выставлена плотность 280 dpi (физическая 240):
+  `adb shell wm density 280` и `settings put global display_density_forced 280`.
+  При 280 dpi все 8 станций и `+` помещаются на экране; часы остаются
+  отцентрированными.
+- **Постоянное питание:** для Lenovo TAB 2 A10-70L нужен адаптер 5 В / ≥2 А и
+  **кабель с линиями данных (data-кабель)**; толстый charge-only кабель приводит
+  к ограничению тока (~0,45 А и ниже) и разряду батареи даже от розетки. Это
+  особенность устройства, а не приложения.
+
+## Ограничения
+
+- Внешний вид рассчитан на ландшафтный экран; на телефонах интерфейс может
+  выглядеть иначе.
+- Предзагруженные потоки принадлежат их вещателям и могут изменить адрес или
+  формат; станцию всегда можно заменить через долгое нажатие.
+- На Android 6 без датчика освещённости автоматическая регулировка яркости по
+  свету аппаратно недоступна.
+- Приложение поставляется «как есть», без гарантий.
+
+## Лицензия и авторство
+
+Проект распространяется по **GNU General Public License v3.0** (файл
+[`LICENSE`](LICENSE)), как и оригинальный NightDream. Это свободная лицензия:
+вы можете бесплатно использовать, изучать, изменять и распространять приложение
+и исходный код, в том числе в коммерческих целях. При распространении изменённых
+версий нужно раскрыть их исходный код под GPLv3, сохранить уведомления об
+авторстве и лицензию; закрывать производные версии нельзя. Перелицензировать
+чужой код в MIT/Apache без согласия всех правообладателей невозможно.
+
+- Оригинальный проект: [firebirdberlin/nightdream](https://github.com/firebirdberlin/nightdream)
+  (Stefan Fruhner и участники).
+- Этот форк: [BlackHarold/nightdream](https://github.com/BlackHarold/nightdream),
+  ветка `android-6-legacy`.
+- Шрифт Roboto Bold распространяется по лицензии Apache License 2.0.
+- Названия радиостанций и их потоки принадлежат соответствующим вещателям.
