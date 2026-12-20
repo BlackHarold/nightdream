@@ -1146,8 +1146,10 @@ public class Settings {
     public String getFontUri(int clockLayoutId) {
         String key = getKeyForClockLayout("fontUri", clockLayoutId);
         String def = "fonts/dseg14classic.ttf";
-        if ("fontUri:6".equals(key) || "fontUri:7".equals(key) || "fontUri:8".equals(key)) {
+        if ("fontUri:6".equals(key)) {
             def = "fonts/roboto_thin.ttf";
+        } else if ("fontUri:7".equals(key) || "fontUri:8".equals(key)) {
+            def = "fonts/roboto_bold.ttf";
         }
         String fontUri = settings.getString(key, def);
         if ("file:///android_asset/fonts/7segment.ttf".equals(fontUri)) {
@@ -1159,8 +1161,10 @@ public class Settings {
     public String getFontName(int clockLayoutId) {
         String key = getKeyForClockLayout("fontName", clockLayoutId);
         String def = mContext != null ? mContext.getString(R.string.typeface_14_segment) : "";
-        if ("fontUri:6".equals(key) || "fontUri:7".equals(key) || "fontUri:8".equals(key)) {
+        if ("fontUri:6".equals(key)) {
             def = mContext != null ? mContext.getString(R.string.typeface_roboto_thin) : "";
+        } else if ("fontUri:7".equals(key) || "fontUri:8".equals(key)) {
+            def = mContext != null ? "Roboto bold" : "";
         }
         return settings.getString(key, def);
     }

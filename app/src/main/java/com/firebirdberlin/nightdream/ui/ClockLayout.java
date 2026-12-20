@@ -845,8 +845,8 @@ public class ClockLayout extends LinearLayout { // Implement OnDateSelectedListe
 
     void updateDigitalClock2(int parentWidth) {
         final float minFontSize = 12.f; // in sp
-        float widthFactorClock = 0.25f;
-        float maxFontSizeClock = 100.f;
+        float widthFactorClock = 0.45f;
+        float maxFontSizeClock = 180.f;
         float widthFactor = 0.15f;
         float maxFontSize = 20.f;
 
