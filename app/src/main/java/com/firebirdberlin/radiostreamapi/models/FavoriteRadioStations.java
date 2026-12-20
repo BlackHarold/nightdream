@@ -27,7 +27,7 @@ import java.util.Iterator;
 
 public class FavoriteRadioStations {
 
-    public static final int MAX_NUM_ENTRIES = 8;
+    public static final int MAX_NUM_ENTRIES = 12;
 
     private final RadioStation[] radioStations = new RadioStation[MAX_NUM_ENTRIES];
 

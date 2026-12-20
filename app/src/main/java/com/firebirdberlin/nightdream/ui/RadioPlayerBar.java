@@ -421,8 +421,41 @@ public class RadioPlayerBar extends LinearLayout {
                 showStationDialog(slot);
             });
             stationButtons.addView(addButton);
+        } else {
+            // All slots are in use: the "+" button stays visible and lets the
+            // user pick which existing station should be replaced.
+            TextView addButton = createStationButton("+", false, true);
+            addButton.setContentDescription(context.getString(R.string.radio_player_replace_station));
+            addButton.setOnClickListener(v -> {
+                notifyUserInteraction();
+                showReplaceSlotDialog();
+            });
+            stationButtons.addView(addButton);
         }
         stationScroll.post(() -> stationScroll.scrollTo(0, 0));
+    }
+
+    private void showReplaceSlotDialog() {
+        FavoriteRadioStations stations = settings.getFavoriteRadioStations();
+        final java.util.List<String> names = new java.util.ArrayList<>();
+        final java.util.List<Integer> indices = new java.util.ArrayList<>();
+        for (int i = 0; i < FavoriteRadioStations.getMaxNumEntries(); i++) {
+            RadioStation station = stations.get(i);
+            if (station != null) {
+                names.add(station.name);
+                indices.add(i);
+            }
+        }
+        if (names.isEmpty()) {
+            showStationDialog(0);
+            return;
+        }
+        new androidx.appcompat.app.AlertDialog.Builder(getContext(), R.style.DialogTheme)
+                .setTitle(R.string.radio_player_replace_station)
+                .setItems(names.toArray(new CharSequence[0]), (dialog, which) ->
+                        showStationDialog(indices.get(which)))
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
     private TextView createStationButton(String label, boolean active, boolean addButton) {

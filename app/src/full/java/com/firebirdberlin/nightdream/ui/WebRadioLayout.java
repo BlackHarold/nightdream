@@ -200,7 +200,7 @@ public class WebRadioLayout extends RelativeLayout {
 
     public void initButtons() {
         Log.d(TAG, "initButtons");
-        maxNumButtons = FavoriteRadioStations.getMaxNumEntries();
+        maxNumButtons = Math.min(FavoriteRadioStations.getMaxNumEntries(), 8);
 
         for (int i = 0; i < maxNumButtons; i++) {
             int id = switch (i) {
@@ -221,7 +221,7 @@ public class WebRadioLayout extends RelativeLayout {
         }
 
         int smallestWidth = Utility.getSmallestDisplaySize(context) - Utility.dpToPx(context, 160);
-        maxNumButtons = Math.min(FavoriteRadioStations.getMaxNumEntries(), smallestWidth / Utility.dpToPx(context, 40));
+        maxNumButtons = Math.min(8, Math.min(FavoriteRadioStations.getMaxNumEntries(), smallestWidth / Utility.dpToPx(context, 40)));
         Log.i(TAG, "maxNumButtons " + maxNumButtons + ", w:" + smallestWidth + " s: " + Utility.dpToPx(context, 35));
     }
 

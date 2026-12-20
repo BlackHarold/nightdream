@@ -322,6 +322,7 @@ OR
     <string name="radio_pause">пауза радио</string>
     <string name="radio_paused">на паузе</string>
     <string name="radio_play">играть радио</string>
+    <string name="radio_player_replace_station">Какую станцию заменить?</string>
     <string name="radio_playing">играет</string>
     <string name="radio_previous">предыдущая станция</string>
     <string name="radio_station">Радио станция</string>
