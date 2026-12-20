@@ -156,6 +156,7 @@ public class NightDreamUI {
     private final SidePanel sidePanelLeft;
     private final SidePanel sidePanelRight;
     private final BottomPanelLayout bottomPanelLayout;
+    private final RadioPlayerBar radioPlayerBar;
     private final ProgressBar brightnessProgress;
     private final Runnable hideBrightnessView = new Runnable() {
         @Override
@@ -494,6 +495,7 @@ public class NightDreamUI {
         View rootView = window.getDecorView().findViewById(android.R.id.content);
         batteryIconView = rootView.findViewById(R.id.batteryIconView);
         bottomPanelLayout = rootView.findViewById(R.id.bottomPanel);
+        radioPlayerBar = rootView.findViewById(R.id.radioPlayerBar);
         brightnessProgress = rootView.findViewById(R.id.brightness_progress);
         clockLayout = rootView.findViewById(R.id.clockLayout);
         clockLayout.setVisibility(View.INVISIBLE); //set invisible on first start
@@ -520,6 +522,8 @@ public class NightDreamUI {
 
         UserInteractionObserver bottomPanelUserInteractionObserver = this::resetAlarmClockHideDelay;
         bottomPanelLayout.setUserInteractionObserver(bottomPanelUserInteractionObserver);
+        bottomPanelLayout.setAutoShowWebRadio(false);
+        radioPlayerBar.setUserInteractionObserver(bottomPanelUserInteractionObserver);
         alarmClock = bottomPanelLayout.getAlarmClock();
 
 
@@ -983,6 +987,7 @@ public class NightDreamUI {
         updateRadioIconColor();
 
         bottomPanelLayout.setCustomColor(accentColor, textColor);
+        radioPlayerBar.setCustomColor(accentColor, textColor);
         int clockLayoutId = settings.getClockLayoutID(false);
         int glowRadius = settings.getGlowRadius(clockLayoutId);
         int textureId = settings.getTextureResId(clockLayoutId);

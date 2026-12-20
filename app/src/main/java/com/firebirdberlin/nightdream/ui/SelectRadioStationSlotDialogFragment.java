@@ -48,7 +48,8 @@ public class SelectRadioStationSlotDialogFragment extends AppCompatDialogFragmen
         stationNames.clear();
         stationNames.add(getResources().getString(R.string.radio_station_none));
         String radioStation = getResources().getString(R.string.radio_station);
-        for (int i = 1; i<7; i++) {
+        int numSlots = FavoriteRadioStations.getMaxNumEntries();
+        for (int i = 1; i <= numSlots; i++) {
             stationNames.add(String.format("%s #%d", radioStation, i));
         }
 

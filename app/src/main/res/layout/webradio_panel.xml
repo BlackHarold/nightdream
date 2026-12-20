@@ -86,6 +86,30 @@
             android:visibility="gone"
             tools:ignore="HardcodedText" />
 
+        <Button
+            android:id="@+id/web_radio_button7"
+            android:layout_width="35dp"
+            android:layout_height="30dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/webradio_station_button"
+            android:tag="6"
+            android:text="7"
+            android:textSize="16sp"
+            android:visibility="gone"
+            tools:ignore="HardcodedText" />
+
+        <Button
+            android:id="@+id/web_radio_button8"
+            android:layout_width="35dp"
+            android:layout_height="30dp"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/webradio_station_button"
+            android:tag="7"
+            android:text="8"
+            android:textSize="16sp"
+            android:visibility="gone"
+            tools:ignore="HardcodedText" />
+
     </LinearLayout>
 
     <ImageView

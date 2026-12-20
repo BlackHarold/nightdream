@@ -49,6 +49,7 @@ public class BottomPanelLayout extends FrameLayout {
     private boolean notifyForUpcomingAlarms = false;
     private boolean showAlarmsPersistently = true;
     private boolean tickerDelayPassed = false;
+    private boolean autoShowWebRadio = true;
     private final Context context;
     private View self;
     private int accentColor;
@@ -212,6 +213,16 @@ public class BottomPanelLayout extends FrameLayout {
        notifyForUpcomingAlarms = enabled;
     }
 
+    /**
+     * When the clock screen has its own persistent radio control bar there is no
+     * need to open the legacy bottom radio panel automatically just because a
+     * stream is playing (it would resize the clock container and move the clock).
+     * The panel still opens when the user taps the radio icon in the side panel.
+     */
+    public void setAutoShowWebRadio(boolean enabled) {
+        autoShowWebRadio = enabled;
+    }
+
     @NonNull
     public Panel determineActivePanel() {
         // this method must return
@@ -223,7 +234,7 @@ public class BottomPanelLayout extends FrameLayout {
             return userRequestedPanel;
         }
 
-        if (RadioStreamService.isRunning) {
+        if (autoShowWebRadio && RadioStreamService.isRunning) {
             return Panel.WEB_RADIO;
         }
         if (notifyForUpcomingAlarms && nextAlarmTime != null

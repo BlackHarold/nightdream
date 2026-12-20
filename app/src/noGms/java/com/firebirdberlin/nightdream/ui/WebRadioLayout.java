@@ -193,6 +193,8 @@ public class WebRadioLayout extends RelativeLayout {
                 case 3 -> R.id.web_radio_button4;
                 case 4 -> R.id.web_radio_button5;
                 case 5 -> R.id.web_radio_button6;
+                case 6 -> R.id.web_radio_button7;
+                case 7 -> R.id.web_radio_button8;
                 default -> 0;
             };
             Button btn = findViewById(id); // get the element
@@ -202,7 +204,7 @@ public class WebRadioLayout extends RelativeLayout {
         }
 
         int smallestWidth = Utility.getSmallestDisplaySize(context) - Utility.dpToPx(context, 160);
-        maxNumButtons = smallestWidth / Utility.dpToPx(context, 40);
+        maxNumButtons = Math.min(FavoriteRadioStations.getMaxNumEntries(), smallestWidth / Utility.dpToPx(context, 40));
         Log.i(TAG, "maxNumButtons " + maxNumButtons + ", w:" + smallestWidth + " s: " + Utility.dpToPx(context, 35));
     }
 
@@ -323,6 +325,8 @@ public class WebRadioLayout extends RelativeLayout {
                 case 3 -> R.id.web_radio_button4;
                 case 4 -> R.id.web_radio_button5;
                 case 5 -> R.id.web_radio_button6;
+                case 6 -> R.id.web_radio_button7;
+                case 7 -> R.id.web_radio_button8;
                 default -> 0;
             };
             Button b = findViewById(id);

@@ -47,6 +47,7 @@ import com.firebirdberlin.nightdream.ui.DirectionIconView;
 import com.firebirdberlin.nightdream.ui.ClockLayout;
 import com.firebirdberlin.openweathermapapi.models.City;
 import com.firebirdberlin.openweathermapapi.models.WeatherEntry;
+import com.firebirdberlin.radiostreamapi.models.DefaultRadioStations;
 import com.firebirdberlin.radiostreamapi.models.FavoriteRadioStations;
 import com.firebirdberlin.radiostreamapi.models.RadioStation;
 
@@ -1576,6 +1577,46 @@ public class Settings {
 
     public void deleteFavoriteRadioStation(int stationIndex) {
         persistFavoriteRadioStation(null, stationIndex);
+    }
+
+    private static final String RADIO_STATIONS_DEFAULTS_VERSION_KEY =
+            "radioStationsDefaultsVersion";
+    private static final int RADIO_STATIONS_DEFAULTS_VERSION = 1;
+
+    /**
+     * Seeds the radio presets once with the bundled non-stop stations. If the user
+     * already has stations, they are left untouched; later edits or deletions are
+     * preserved because the version flag prevents re-seeding.
+     */
+    public static void initDefaultRadioStations(Context context) {
+        // Must use the same preference file as the Settings instance methods
+        // (getFavoriteRadioStations()/persistFavoriteRadioStation()), i.e. PREFS_KEY.
+        SharedPreferences preferences = context.getSharedPreferences(PREFS_KEY, 0);
+        if (preferences == null) {
+            return;
+        }
+        if (preferences.getInt(RADIO_STATIONS_DEFAULTS_VERSION_KEY, 0)
+                >= RADIO_STATIONS_DEFAULTS_VERSION) {
+            return;
+        }
+        FavoriteRadioStations current = getFavoriteRadioStations(preferences);
+        if (current.numAvailableStations() == 0) {
+            try {
+                String json = DefaultRadioStations.create().toJson();
+                preferences.edit()
+                        .putString(FAVORITE_RADIO_STATIONS_KEY, json)
+                        .putInt(RADIO_STATIONS_DEFAULTS_VERSION_KEY,
+                                RADIO_STATIONS_DEFAULTS_VERSION)
+                        .apply();
+                Log.i(TAG, "Seeded default non-stop radio stations");
+                return;
+            } catch (JSONException e) {
+                Log.e(TAG, "error seeding default radio stations", e);
+            }
+        }
+        preferences.edit()
+                .putInt(RADIO_STATIONS_DEFAULTS_VERSION_KEY, RADIO_STATIONS_DEFAULTS_VERSION)
+                .apply();
     }
 
     public static BatteryValue loadBatteryReference(Context context) {

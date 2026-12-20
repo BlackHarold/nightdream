@@ -24,6 +24,7 @@ import android.content.Context;
 import android.content.res.Configuration;
 import android.util.Log;
 
+import com.firebirdberlin.nightdream.util.HttpReader;
 import com.firebirdberlin.nightdream.widget.ClockWidgetProvider;
 import com.firebirdberlin.openweathermapapi.CityRequestManager;
 import com.firebirdberlin.openweathermapapi.ForecastRequestTask;
@@ -40,6 +41,10 @@ public class NightDreamApplication extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        // Android 6 lacks current root CAs. Install the bundled ones process-wide so
+        // weather, geocoding, radio search and HTTPS streams all work.
+        HttpReader.installExtendedTrust(this);
+        Settings.initDefaultRadioStations(this);
     }
 
     @Override

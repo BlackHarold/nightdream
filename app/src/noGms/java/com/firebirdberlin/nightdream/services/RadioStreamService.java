@@ -56,6 +56,7 @@ import androidx.media3.common.MediaMetadata;
 import androidx.media3.common.PlaybackException;
 import androidx.media3.common.Player;
 import androidx.media3.common.util.UnstableApi;
+import androidx.media3.exoplayer.DefaultLoadControl;
 import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.session.MediaSession;
 import androidx.media3.session.MediaStyleNotificationHelper;
@@ -533,11 +534,7 @@ public class RadioStreamService extends Service implements HttpStatusCheckTask.A
         streamingMode = StreamingMode.INACTIVE;
 
         AppEventBus.publish(new OnRadioStreamStopped());
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            stopForeground(Service.STOP_FOREGROUND_DETACH);
-        } else {
-            stopForeground(Service.STOP_FOREGROUND_DETACH);
-        }
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_DETACH);
     }
 
     public void setAlarmVolume(int volume, boolean useMusicStream) {
@@ -591,8 +588,12 @@ public class RadioStreamService extends Service implements HttpStatusCheckTask.A
                     .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
                     .build();
 
+            DefaultLoadControl loadControl = new DefaultLoadControl.Builder()
+                    .setBufferDurationsMs(15000, 45000, 2500, 5000)
+                    .build();
             exoPlayer = new ExoPlayer.Builder(getApplicationContext())
                     .setAudioAttributes(audioAttributes, /* handleAudioFocus= */ true)
+                    .setLoadControl(loadControl)
                     .build();
 
             exoPlayer.setMediaItem(MediaItem.fromUri(streamURL));

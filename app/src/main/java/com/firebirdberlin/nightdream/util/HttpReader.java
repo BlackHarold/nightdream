@@ -265,11 +265,29 @@ public class HttpReader {
     }
 
     /**
+     * Makes the bundled legacy CA certificates known to every default HTTPS connection
+     * of this process (Radio Browser API, playlist/status checks and ExoPlayer's
+     * DefaultHttpDataSource all open plain HttpsURLConnections). Must be called once
+     * early in Application.onCreate().
+     */
+    public static void installExtendedTrust(Context context) {
+        try {
+            SSLSocketFactory factory = getExtendedSslSocketFactory(context);
+            if (factory != null) {
+                HttpsURLConnection.setDefaultSSLSocketFactory(factory);
+                Log.i(TAG, "Installed extended SSL socket factory for legacy Android");
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Could not install extended SSL socket factory", e);
+        }
+    }
+
+    /**
      * Android 6 ships with an outdated list of system CAs. Some weather/geocoding
      * endpoints use newer roots (ISRG Root X1, HARICA RootCA 2015), so we combine
      * the system trust store with the roots bundled in res/raw for this legacy build.
      */
-    private static synchronized SSLSocketFactory getExtendedSslSocketFactory(Context context) {
+    public static synchronized SSLSocketFactory getExtendedSslSocketFactory(Context context) {
         if (extendedSslSocketFactory != null) {
             return extendedSslSocketFactory;
         }
