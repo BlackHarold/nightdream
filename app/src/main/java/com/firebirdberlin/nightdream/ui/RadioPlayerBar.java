@@ -73,6 +73,8 @@ public class RadioPlayerBar extends LinearLayout {
     private ImageView nextButton;
     private HorizontalScrollView stationScroll;
     private LinearLayout stationButtons;
+    private LinearLayout addButtonContainer;
+    private TextView addButton;
 
     private int accentColor = Color.WHITE;
     private int textColor = Color.WHITE;
@@ -147,6 +149,16 @@ public class RadioPlayerBar extends LinearLayout {
         nextButton = findViewById(R.id.radio_player_next);
         stationScroll = findViewById(R.id.radio_player_scroll);
         stationButtons = findViewById(R.id.radio_player_stations);
+        addButtonContainer = findViewById(R.id.radio_player_add_container);
+
+        // The add button is pinned to the right edge, outside the scrollable
+        // station list, so it stays visible no matter how many stations exist.
+        addButton = createStationButton("+", false, true);
+        LayoutParams addLp = new LayoutParams(LayoutParams.WRAP_CONTENT, dp(40));
+        addButton.setLayoutParams(addLp);
+        addButton.setContentDescription(context.getString(R.string.radio_player_add_station));
+        addButton.setOnClickListener(v -> onAddButtonClicked());
+        addButtonContainer.addView(addButton);
 
         prevButton.setOnClickListener(v -> {
             notifyUserInteraction();
@@ -202,7 +214,22 @@ public class RadioPlayerBar extends LinearLayout {
         this.textColor = textColor;
         updatePlayButton();
         updateTitle();
+        if (addButton != null) {
+            applyStationButtonStyle(addButton, false, true);
+        }
         rebuildStationButtons();
+    }
+
+    private void onAddButtonClicked() {
+        notifyUserInteraction();
+        FavoriteRadioStations stations = settings.getFavoriteRadioStations();
+        for (int i = 0; i < FavoriteRadioStations.getMaxNumEntries(); i++) {
+            if (stations.get(i) == null) {
+                showStationDialog(i);
+                return;
+            }
+        }
+        showReplaceSlotDialog();
     }
 
     public void setUserInteractionObserver(UserInteractionObserver observer) {
@@ -384,13 +411,10 @@ public class RadioPlayerBar extends LinearLayout {
         if (stationButtons == null) return;
         stationButtons.removeAllViews();
         FavoriteRadioStations stations = settings.getFavoriteRadioStations();
-        int firstEmpty = -1;
+        View activeView = null;
         for (int i = 0; i < FavoriteRadioStations.getMaxNumEntries(); i++) {
             RadioStation station = stations.get(i);
             if (station == null) {
-                if (firstEmpty < 0) {
-                    firstEmpty = i;
-                }
                 continue;
             }
             final int stationIndex = i;
@@ -411,28 +435,17 @@ public class RadioPlayerBar extends LinearLayout {
                 return true;
             });
             stationButtons.addView(button);
+            if (active) {
+                activeView = button;
+            }
         }
-        if (firstEmpty >= 0) {
-            final int slot = firstEmpty;
-            TextView addButton = createStationButton("+", false, true);
-            addButton.setContentDescription(context.getString(R.string.radio_stream_manual_edit));
-            addButton.setOnClickListener(v -> {
-                notifyUserInteraction();
-                showStationDialog(slot);
-            });
-            stationButtons.addView(addButton);
-        } else {
-            // All slots are in use: the "+" button stays visible and lets the
-            // user pick which existing station should be replaced.
-            TextView addButton = createStationButton("+", false, true);
-            addButton.setContentDescription(context.getString(R.string.radio_player_replace_station));
-            addButton.setOnClickListener(v -> {
-                notifyUserInteraction();
-                showReplaceSlotDialog();
-            });
-            stationButtons.addView(addButton);
-        }
-        stationScroll.post(() -> stationScroll.scrollTo(0, 0));
+        final View scrollTarget = activeView;
+        stationScroll.post(() -> {
+            if (scrollTarget != null) {
+                int targetX = Math.max(0, scrollTarget.getLeft() - dp(16));
+                stationScroll.smoothScrollTo(targetX, 0);
+            }
+        });
     }
 
     private void showReplaceSlotDialog() {
@@ -469,11 +482,14 @@ public class RadioPlayerBar extends LinearLayout {
         button.setSingleLine(true);
         button.setText(label);
         button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
-        button.setTypeface(Typeface.DEFAULT, active && !addButton ? Typeface.BOLD : Typeface.NORMAL);
-        button.setIncludeFontPadding(false);
         button.setClickable(true);
         button.setFocusable(true);
+        applyStationButtonStyle(button, active, addButton);
+        return button;
+    }
 
+    private void applyStationButtonStyle(TextView button, boolean active, boolean addButton) {
+        button.setTypeface(Typeface.DEFAULT, active && !addButton ? Typeface.BOLD : Typeface.NORMAL);
         int fill;
         int stroke;
         int text;
@@ -497,7 +513,6 @@ public class RadioPlayerBar extends LinearLayout {
         bg.setStroke(dp(active ? 2 : 1), stroke);
         button.setBackground(bg);
         button.setTextColor(text);
-        return button;
     }
 
     private void showStationDialog(final int stationIndex) {

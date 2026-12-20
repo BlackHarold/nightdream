@@ -339,6 +339,7 @@ OR
     <string name="radio_paused">paused</string>
     <string name="radio_play">play radio</string>
     <string name="radio_player_replace_station">Replace which station?</string>
+    <string name="radio_player_add_station">Add station</string>
     <string name="radio_playing">playing</string>
     <string name="radio_previous">previous station</string>
     <string name="radio_station">Radio station</string>
