@@ -73,6 +73,12 @@ public class WeatherPreviewPreference extends Preference {
         updateView();
     }
 
+    public void refresh() {
+        if (cityName != null) {
+            updateView();
+        }
+    }
+
     protected void updateView() {
         Settings settings = new Settings(getContext());
         WeatherEntry entry = settings.getWeatherEntry();

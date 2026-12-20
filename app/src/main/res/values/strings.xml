@@ -532,6 +532,14 @@ OR
     <string name="weather">Weather</string>
     <string name="weatherProvider">Weather Provider</string>
     <string name="weather_calculation_time">weather calculation time</string>
+    <string name="weather_location_title">Weather location</string>
+    <string name="weather_location_summary_not_set">Not selected — tap to choose a city</string>
+    <string name="weather_location_summary_auto">Using device location</string>
+    <string name="weather_location_summary_manual">Selected: %1$s</string>
+    <string name="weather_auto_location_title">Use current location automatically</string>
+    <string name="weather_auto_location_summary">Location permission is requested once when enabled</string>
+    <string name="weather_location_permission_denied">Location permission denied. Choose a city manually.</string>
+    <string name="weather_location_selected">Weather location: %1$s</string>
     <string name="weather_city_id_title">Search location</string>
     <string name="weather_current_location">Current location</string>
     <string name="weather_icon">Weather Icon</string>

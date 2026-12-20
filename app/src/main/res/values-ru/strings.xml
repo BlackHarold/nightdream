@@ -516,6 +516,14 @@ OR
     <string name="weather">Погода</string>
     <string name="weatherProvider">Провайдер погоды</string>
     <string name="weather_calculation_time">время подсчёта погоды</string>
+    <string name="weather_location_title">Место для прогноза погоды</string>
+    <string name="weather_location_summary_not_set">Не выбрано — нажмите, чтобы выбрать город</string>
+    <string name="weather_location_summary_auto">Определяется по местоположению устройства</string>
+    <string name="weather_location_summary_manual">Выбрано: %1$s</string>
+    <string name="weather_auto_location_title">Определять местоположение автоматически</string>
+    <string name="weather_auto_location_summary">Разрешение на местоположение запрашивается один раз при включении</string>
+    <string name="weather_location_permission_denied">Разрешение на местоположение не выдано. Выберите город вручную.</string>
+    <string name="weather_location_selected">Место для погоды: %1$s</string>
     <string name="weather_city_id_title">Поиск местоположения</string>
     <string name="weather_current_location">Текущее местоположение</string>
     <string name="weather_icon">Значок погоды</string>

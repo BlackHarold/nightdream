@@ -14,6 +14,20 @@
         app:key="showWeather"
         app:title="@string/show_weather" />
 
+    <Preference
+        app:iconSpaceReserved="false"
+        app:dependency="showWeather"
+        app:key="weatherLocation"
+        app:title="@string/weather_location_title" />
+
+    <SwitchPreferenceCompat
+        app:iconSpaceReserved="false"
+        app:defaultValue="false"
+        app:dependency="showWeather"
+        app:key="weatherAutoLocation"
+        app:summary="@string/weather_auto_location_summary"
+        app:title="@string/weather_auto_location_title" />
+
     <SwitchPreferenceCompat
         app:iconSpaceReserved="false"
         app:defaultValue="true"

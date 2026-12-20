@@ -26,6 +26,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.ActivityInfo;
+import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
@@ -111,6 +112,8 @@ public class NightDreamActivity extends BillingHelperActivity
         AvmAhaRequestTask.AsyncResponse,
         SleepTimerDialogFragment.SleepTimerDialogListener {
     private static final int MINIMUM_APP_RUN_TIME_MILLIS = 45000;
+    private static final int REQUEST_CODE_LOCATION_PERMISSION = 4202;
+    private static final String PREF_LOCATION_PERMISSION_ASKED = "locationPermissionAsked";
     private NightDreamUI nightDreamUI = null;
     private final java.util.function.Consumer<Object> eventListener = event -> {
         if (handleLightSensorEvent(event)) return;
@@ -443,20 +446,16 @@ public class NightDreamActivity extends BillingHelperActivity
 
             showToastIfNotCharging();
 
-            if (mySettings.getWeatherAutoLocationEnabled() && hasPermission(Manifest.permission.ACCESS_COARSE_LOCATION)) {
-                ExecutorService executor = Executors.newSingleThreadExecutor();
-                Handler handler = new Handler(Looper.getMainLooper());
-                executor.execute(() -> {
-                    getLastKnownLocation();
-                    handler.post(() -> {
-                        if (hasPermission(Manifest.permission.ACCESS_COARSE_LOCATION)) {
-                            locationManager.requestLocationUpdates(
-                                    LocationManager.NETWORK_PROVIDER, 15 * 60000, 10000, locationListener
-                            );
-                        }
-                    });
-                });
+            if (mySettings.getWeatherAutoLocationEnabled()
+                    && !hasPermission(Manifest.permission.ACCESS_COARSE_LOCATION)
+                    && !hasAskedLocationPermission()) {
+                markLocationPermissionAsked();
+                requestPermissions(
+                        new String[]{Manifest.permission.ACCESS_COARSE_LOCATION},
+                        REQUEST_CODE_LOCATION_PERMISSION
+                );
             }
+            startLocationUpdatesForWeather();
 
             if (mySettings.shallShowWeather()) {
                 AtomicReference<WeatherEntry> oldWeatherEntry = new AtomicReference<>();
@@ -471,6 +470,47 @@ public class NightDreamActivity extends BillingHelperActivity
                 });
             }
             SqliteIntentService.scheduleAlarm(this);
+        }
+    }
+
+    private boolean hasAskedLocationPermission() {
+        return getSharedPreferences(Settings.PREFS_KEY, MODE_PRIVATE)
+                .getBoolean(PREF_LOCATION_PERMISSION_ASKED, false);
+    }
+
+    private void markLocationPermissionAsked() {
+        getSharedPreferences(Settings.PREFS_KEY, MODE_PRIVATE)
+                .edit()
+                .putBoolean(PREF_LOCATION_PERMISSION_ASKED, true)
+                .apply();
+    }
+
+    @SuppressLint("MissingPermission")
+    private void startLocationUpdatesForWeather() {
+        if (mySettings.getWeatherAutoLocationEnabled()
+                && hasPermission(Manifest.permission.ACCESS_COARSE_LOCATION)) {
+            ExecutorService executor = Executors.newSingleThreadExecutor();
+            Handler handler = new Handler(Looper.getMainLooper());
+            executor.execute(() -> {
+                getLastKnownLocation();
+                handler.post(() -> {
+                    if (hasPermission(Manifest.permission.ACCESS_COARSE_LOCATION)) {
+                        locationManager.requestLocationUpdates(
+                                LocationManager.NETWORK_PROVIDER, 15 * 60000, 10000, locationListener
+                        );
+                    }
+                });
+            });
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
+                                           @NonNull int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != REQUEST_CODE_LOCATION_PERMISSION) return;
+        if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+            startLocationUpdatesForWeather();
         }
     }
 
