@@ -250,13 +250,10 @@ public class NightDreamUI {
             Log.i(TAG, "moveAround.run()");
             removeCallbacks(hideBrightnessLevel);
 
-            hideSystemUI();
-            setScreenOrientation(settings.screenOrientation);
+            // Do not re-apply immersive mode / orientation / clock invalidate every minute:
+            // on Android 6 that causes a brief screen blink at every minute tick.
             setupScreenAnimation();
-
             hideBatteryView(2000);
-            updateClockPosition();
-
             checkAndClearWeatherEntry();
 
             postDelayed(this, Utility.millisToTimeTick(20000));
@@ -1421,8 +1418,7 @@ public class NightDreamUI {
     }
 
     private void updateClockPosition() {
-        // Fixed layout for the Android 6 bedside build: no random repositioning.
-        centerClockLayout();
+        // Fixed layout for the Android 6 bedside build: never move the clock.
     }
 
     private float to_range(float value, float min, float max) {
