@@ -1,6 +1,8 @@
 # nightdream
 Open-source clock, screensaver & radio with dynamic brightness & custom features. Trusted and actively developed since 2013.
 
+> **Android 6 / bedside fork:** see [README-ANDROID6.md](README-ANDROID6.md) for the Android 6 (API 23) wall-clock build, screenshots and sideload APK. / Форк для Android 6 и настенных часов — описание и скриншоты в [README-ANDROID6.md](README-ANDROID6.md).
+
 <div align="center" style="display: flex; gap: 12px; justify-content: center; align-items: center;">
   <a href="https://play.google.com/store/apps/details?id=com.firebirdberlin.nightdream">
     <img src="docs/google-play-badge.png" height="75" alt="Google Play">
