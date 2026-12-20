@@ -49,7 +49,7 @@ android {
 
     defaultConfig {
         applicationId "com.firebirdberlin.nightdream"
-        minSdk 24
+        minSdk 23
         targetSdk 37
         versionCode 371
         versionName "2.11.49"
@@ -69,7 +69,7 @@ android {
     buildTypes {
         release {
 //            Use debug signing for local testing of minified builds (do not use for production/Play Store)
-//            signingConfig signingConfigs.debug
+            signingConfig signingConfigs.debug
             lintOptions {
                 checkReleaseBuilds = false
                 abortOnError = false
@@ -115,9 +115,9 @@ dependencies {
     implementation 'androidx.exifinterface:exifinterface:1.4.2'
     implementation 'androidx.fragment:fragment-ktx:1.9.1'
     implementation "androidx.lifecycle:lifecycle-viewmodel-ktx:2.11.1"
-    implementation 'androidx.palette:palette-ktx:1.1.0'
+    implementation 'androidx.palette:palette-ktx:1.0.0'
     implementation 'androidx.preference:preference-ktx:1.2.1'
-    implementation 'androidx.work:work-runtime-ktx:2.12.0'
+    implementation 'androidx.work:work-runtime-ktx:2.11.2'
 
     // Google Libraries
     implementation 'androidx.media3:media3-exoplayer:1.11.1'

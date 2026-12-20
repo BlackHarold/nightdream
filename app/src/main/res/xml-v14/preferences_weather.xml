@@ -9,7 +9,7 @@
     >
     <SwitchPreferenceCompat
         app:iconSpaceReserved="false"
-        app:defaultValue="false"
+        app:defaultValue="true"
         app:enabled="true"
         app:key="showWeather"
         app:title="@string/show_weather" />

@@ -107,7 +107,7 @@ public class Settings {
     public boolean muteRinger = false;
     public boolean notifyForUpcomingAlarms = false;
     public boolean persistentBatteryValueWhileCharging = true;
-    public ScreenProtectionModes screenProtection = ScreenProtectionModes.MOVE;
+    public ScreenProtectionModes screenProtection = ScreenProtectionModes.NONE;
     public boolean showDate = true;
     private boolean showWeather = false;
     public boolean showApparentTemperature = false;
@@ -527,7 +527,7 @@ public class Settings {
         final String defaultColorString = "#2196F3";
         clockColor = settings.getInt("clockColor", Color.parseColor(defaultColorString));
         clockColorNight = settings.getInt("primaryColorNight", Color.parseColor("#1E3A8A"));
-        clockLayout = Integer.parseInt(settings.getString("clockLayout", "0"));
+        clockLayout = Integer.parseInt(settings.getString("clockLayout", "7"));
         location_lat = getDouble("location_lat", 0.d);
         location_lon = getDouble("location_lon", 0.d);
         location_time = settings.getLong("location_time", -1L);
@@ -567,7 +567,7 @@ public class Settings {
         showBattery = settings.getBoolean("showBattery", true);
         showBatteryWarning = settings.getBoolean("showBatteryWarning", false);
         showDate = settings.getBoolean("showDate", true);
-        showWeather = settings.getBoolean("showWeather", false);
+        showWeather = settings.getBoolean("showWeather", true);
         showApparentTemperature = settings.getBoolean("showApparentTemperature", false);
         showPollen = settings.getBoolean("showPollen", false);
         showTemperature = settings.getBoolean("showTemperature", true);
@@ -659,7 +659,7 @@ public class Settings {
             settings.edit().remove("restlessMode").apply();
         }
 
-        int mode = Integer.parseInt(settings.getString("screenProtection", "1"));
+        int mode = Integer.parseInt(settings.getString("screenProtection", "0"));
         switch (mode) {
             case 0:
                 return ScreenProtectionModes.NONE;
@@ -1146,7 +1146,7 @@ public class Settings {
     public String getFontUri(int clockLayoutId) {
         String key = getKeyForClockLayout("fontUri", clockLayoutId);
         String def = "fonts/dseg14classic.ttf";
-        if ("fontUri:6".equals(key)) {
+        if ("fontUri:6".equals(key) || "fontUri:7".equals(key) || "fontUri:8".equals(key)) {
             def = "fonts/roboto_thin.ttf";
         }
         String fontUri = settings.getString(key, def);
@@ -1159,7 +1159,7 @@ public class Settings {
     public String getFontName(int clockLayoutId) {
         String key = getKeyForClockLayout("fontName", clockLayoutId);
         String def = mContext != null ? mContext.getString(R.string.typeface_14_segment) : "";
-        if ("fontUri:6".equals(key)) {
+        if ("fontUri:6".equals(key) || "fontUri:7".equals(key) || "fontUri:8".equals(key)) {
             def = mContext != null ? mContext.getString(R.string.typeface_roboto_thin) : "";
         }
         return settings.getString(key, def);

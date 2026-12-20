@@ -19,7 +19,7 @@
     >
         <ListPreference
             app:iconSpaceReserved="false"
-            app:defaultValue="1"
+            app:defaultValue="0"
             app:title="@string/screenProtection"
             app:entries="@array/screenProtectionMode"
             app:entryValues="@array/screenProtectionModeValues"

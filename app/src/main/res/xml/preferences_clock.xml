@@ -16,7 +16,7 @@
     <ListPreference
         app:iconSpaceReserved="false"
         app:useSimpleSummaryProvider="true"
-        app:defaultValue="0"
+        app:defaultValue="7"
         app:entries="@array/clockLayout"
         app:entryValues="@array/clockLayoutValues"
         app:key="clockLayout"
