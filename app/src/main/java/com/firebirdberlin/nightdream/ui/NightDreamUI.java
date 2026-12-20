@@ -241,7 +241,6 @@ public class NightDreamUI {
         }
     };
     private int screen_alpha_animation_duration = 3000;
-    private int screen_transition_animation_duration = 10000;
     private int mode = 2;
     private boolean controlsVisible = false;
     // move the clock randomly around
@@ -284,8 +283,6 @@ public class NightDreamUI {
     private Bitmap preloadBackgroundImage;
     private File preloadBackgroundImageFile;
     private LightSensorEventListener lightSensorEventListener = null;
-    private float clockLayout_xDelta;
-    private float clockLayout_yDelta;
     private int vibrantColor = 0;
     private int vibrantColorDark = 0;
     private long lastAnimationTime = 0L;
@@ -312,30 +309,6 @@ public class NightDreamUI {
     };
     private float LIGHT_VALUE_DARK = 4.2f;
     private boolean blinkStateOn = false;
-    private boolean shallMoveClock = false;
-    View.OnTouchListener onTouchListenerClockLayout = new View.OnTouchListener() {
-        @Override
-        public boolean onTouch(View v, MotionEvent e) {
-            if (locked) {
-                return false;
-            }
-            switch (e.getAction()) {
-                case MotionEvent.ACTION_MOVE:
-                    if (shallMoveClock) {
-                        setClockPosition(
-                                e.getRawX() - clockLayout_xDelta,
-                                e.getRawY() - clockLayout_yDelta
-                        );
-                    }
-                    break;
-                case MotionEvent.ACTION_UP:
-                    v.performClick();
-                    disableMoveClock();
-                    break;
-            }
-            return false;
-        }
-    };
     @SuppressLint("ClickableViewAccessibility")
     public NightDreamUI(final Context context, Window window) {
         Log.d(TAG, "NightDreamUI()");
@@ -637,11 +610,6 @@ public class NightDreamUI {
         postDelayed(fadeClock, delay);
     }
 
-    private void enableMoveClock() {
-        shallMoveClock = true;
-        Drawable bg = ContextCompat.getDrawable(mContext, R.drawable.border);
-        clockLayout.setupBackground(bg);
-    }
     private final Runnable blink = new Runnable() {
         public void run() {
             handler.removeCallbacks(blink);
@@ -657,13 +625,6 @@ public class NightDreamUI {
         }
     };
 
-    private void disableMoveClock() {
-        Configuration config = getConfiguration();
-        settings.setPositionClock(clockLayout.getX(), clockLayout.getY(), config.orientation);
-        shallMoveClock = false;
-        clockLayout.setupBackground(null);
-
-    }
     public Runnable initClockLayout = new Runnable() {
         @Override
         public void run() {
@@ -1401,20 +1362,13 @@ public class NightDreamUI {
     private void setupScreenAnimation() {
         if (Utility.isPlugged(mContext)) {
             screen_alpha_animation_duration = 3000;
-            screen_transition_animation_duration = 10000;
         } else {
             screen_alpha_animation_duration = 0;
-            screen_transition_animation_duration = 0;
         }
     }
 
     public void setClockPosition(final Configuration config) {
         // Fixed layout for the Android 6 bedside build: always keep the clock centred.
-        centerClockLayout();
-    }
-
-    public void setClockPosition(float x, float y) {
-        // Fixed layout for the Android 6 bedside build: ignore manual positions.
         centerClockLayout();
     }
 
@@ -1424,10 +1378,6 @@ public class NightDreamUI {
             clockLayoutContainer.centerClockAboveRadioBar();
         }
         clockLayout.invalidate();
-    }
-
-    private void updateClockPosition() {
-        // Fixed layout for the Android 6 bedside build: never move the clock.
     }
 
     private float to_range(float value, float min, float max) {
@@ -1932,9 +1882,6 @@ public class NightDreamUI {
             mGestureDetector.onTouchEvent(e);
             if (mScaleDetector != null) {
                 mScaleDetector.onTouchEvent(e);
-            }
-            if (shallMoveClock) {
-                onTouchListenerClockLayout.onTouch(view, e);
             }
         }
         dimScreen(0, last_ambient, settings.getBrightnessOffset());

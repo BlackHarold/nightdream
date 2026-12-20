@@ -22,7 +22,6 @@ import android.content.Context;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.util.AttributeSet;
-import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewTreeObserver;
 import android.widget.FrameLayout;
@@ -32,7 +31,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.firebirdberlin.nightdream.R;
-
 
 public class ClockLayoutContainer extends FrameLayout {
     private ClockLayout clockLayout;
@@ -184,12 +182,6 @@ public class ClockLayoutContainer extends FrameLayout {
         return new float[]{top, bottom};
     }
 
-
-    @Override
-    public boolean onInterceptTouchEvent(MotionEvent ev) {
-        return super.onInterceptTouchEvent(ev);
-    }
-
     public void applyScaleFactor(float factor) {
         int width = getWidth();
         int height = getHeight();
@@ -206,7 +198,6 @@ public class ClockLayoutContainer extends FrameLayout {
      * make sure the clock does not run over clockLayoutContainer edges after scaling
      */
     private void keepClockWithinContainer(int newClockWidth, int newClockHeight, int containerWidth, int containerHeight) {
-
         final float distanceX = containerWidth - newClockWidth - Math.abs(clockLayout.getTranslationX()) * 2f;
         final float distanceY = containerHeight - newClockHeight - Math.abs(clockLayout.getTranslationY()) * 2f;
 

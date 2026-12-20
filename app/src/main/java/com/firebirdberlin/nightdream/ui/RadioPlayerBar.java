@@ -24,11 +24,8 @@ import android.graphics.PorterDuff;
 import android.graphics.PorterDuffColorFilter;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
-import android.os.Handler;
-import android.os.Looper;
 import android.text.TextUtils;
 import android.util.AttributeSet;
-import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.LayoutInflater;
@@ -39,6 +36,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.firebirdberlin.nightdream.R;
@@ -54,6 +52,10 @@ import com.firebirdberlin.nightdream.services.RadioStreamService;
 import com.firebirdberlin.radiostreamapi.models.FavoriteRadioStations;
 import com.firebirdberlin.radiostreamapi.models.RadioStation;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+
 /**
  * Persistent radio control strip shown below the clock on the main screen.
  * It uses the same presets and playback service as the legacy radio panel,
@@ -61,10 +63,7 @@ import com.firebirdberlin.radiostreamapi.models.RadioStation;
  */
 public class RadioPlayerBar extends LinearLayout {
 
-    private static final String TAG = "RadioPlayerBar";
-
     private final Context context;
-    private final Handler handler = new Handler(Looper.getMainLooper());
     private final Settings settings;
 
     private TextView titleView;
@@ -82,10 +81,9 @@ public class RadioPlayerBar extends LinearLayout {
     private Integer activeStationIndex = null;
     private boolean connecting = false;
     private String metaTitle = null;
-    private boolean locked = false;
     private UserInteractionObserver userInteractionObserver;
 
-    private final java.util.function.Consumer<Object> eventListener = event -> {
+    private final Consumer<Object> eventListener = event -> {
         if (event instanceof OnRadioStreamStarted) {
             OnRadioStreamStarted started = (OnRadioStreamStarted) event;
             if (started.radioStationIndex >= 0) {
@@ -112,7 +110,6 @@ public class RadioPlayerBar extends LinearLayout {
                 updateTitle();
             }
         } else if (event instanceof OnRadioStreamStopped) {
-            Log.d(TAG, "OnRadioStreamStopped");
             connecting = false;
             metaTitle = null;
             activeStationIndex = null;
@@ -239,23 +236,6 @@ public class RadioPlayerBar extends LinearLayout {
     private void notifyUserInteraction() {
         if (userInteractionObserver != null) {
             userInteractionObserver.notifyAction();
-        }
-    }
-
-    /**
-     * The UI child lock protects the clock from accidental exits; radio controls are
-     * intentionally still available, but the bar can be disabled if needed.
-     */
-    @Override
-    public void setClickable(boolean clickable) {
-        super.setClickable(clickable);
-        if (stationButtons == null) return;
-        View[] controls = new View[]{prevButton, playButton, nextButton};
-        for (View v : controls) {
-            if (v != null) v.setClickable(clickable);
-        }
-        for (int i = 0; i < stationButtons.getChildCount(); i++) {
-            stationButtons.getChildAt(i).setClickable(clickable);
         }
     }
 
@@ -440,18 +420,18 @@ public class RadioPlayerBar extends LinearLayout {
             }
         }
         final View scrollTarget = activeView;
-        stationScroll.post(() -> {
-            if (scrollTarget != null) {
+        if (scrollTarget != null) {
+            stationScroll.post(() -> {
                 int targetX = Math.max(0, scrollTarget.getLeft() - dp(16));
                 stationScroll.smoothScrollTo(targetX, 0);
-            }
-        });
+            });
+        }
     }
 
     private void showReplaceSlotDialog() {
         FavoriteRadioStations stations = settings.getFavoriteRadioStations();
-        final java.util.List<String> names = new java.util.ArrayList<>();
-        final java.util.List<Integer> indices = new java.util.ArrayList<>();
+        final List<String> names = new ArrayList<>();
+        final List<Integer> indices = new ArrayList<>();
         for (int i = 0; i < FavoriteRadioStations.getMaxNumEntries(); i++) {
             RadioStation station = stations.get(i);
             if (station != null) {
@@ -463,7 +443,7 @@ public class RadioPlayerBar extends LinearLayout {
             showStationDialog(0);
             return;
         }
-        new androidx.appcompat.app.AlertDialog.Builder(getContext(), R.style.DialogTheme)
+        new AlertDialog.Builder(getContext(), R.style.DialogTheme)
                 .setTitle(R.string.radio_player_replace_station)
                 .setItems(names.toArray(new CharSequence[0]), (dialog, which) ->
                         showStationDialog(indices.get(which)))
