@@ -356,9 +356,7 @@ public class NightDreamUI {
                 if (isInsideClockLayout(e)) {
                     VibrationHandler vibrationHandler = new VibrationHandler(mContext);
                     vibrationHandler.startOneShotVibration(50);
-                    clockLayout_xDelta = e.getRawX() - clockLayout.getX();
-                    clockLayout_yDelta = e.getRawY() - clockLayout.getY();
-                    enableMoveClock();
+                    // Dragging the clock is disabled in the Android 6 bedside build.
                 }
             }
 
@@ -1407,41 +1405,13 @@ public class NightDreamUI {
     }
 
     public void setClockPosition(final Configuration config) {
-        Point p = settings.getClockPosition(config.orientation);
-        if (p != null) {
-            setClockPosition(p.x, p.y);
-        } else {
-            centerClockLayout();
-        }
+        // Fixed layout for the Android 6 bedside build: always keep the clock centred.
+        centerClockLayout();
     }
 
     public void setClockPosition(float x, float y) {
-        if (clockLayout.getWidth() > 0 && clockLayout.getHeight() > 0) {
-
-            float scaled_width = clockLayout.getScaledWidth();
-            float scaled_height = clockLayout.getScaledHeight();
-
-            float rxpos = clockLayoutContainer.getWidth() - scaled_width;
-            float rypos = clockLayoutContainer.getHeight() - scaled_height;
-
-            if (x + (clockLayout.getWidth() - scaled_width) / 2 > rxpos) {
-                x = rxpos - ((clockLayout.getWidth() - scaled_width) / 2);
-            }
-
-            if (y + (clockLayout.getHeight() - scaled_height) / 2 > rypos) {
-                y = rypos - ((clockLayout.getHeight() - scaled_height) / 2);
-            }
-
-            if (x + (clockLayout.getWidth() - scaled_width) / 2 < 0) {
-                x = -((clockLayout.getWidth() - scaled_width) / 2);
-            }
-
-            if (y + (clockLayout.getHeight() - scaled_height) / 2 < 0) {
-                y = -((clockLayout.getHeight() - scaled_height) / 2);
-            }
-            clockLayout.setX(x);
-            clockLayout.setY(y);
-        }
+        // Fixed layout for the Android 6 bedside build: ignore manual positions.
+        centerClockLayout();
     }
 
     private void centerClockLayout() {
@@ -1451,38 +1421,8 @@ public class NightDreamUI {
     }
 
     private void updateClockPosition() {
-        if (settings.screenProtection != Settings.ScreenProtectionModes.MOVE) {
-            return;
-        }
-        int w = clockLayoutContainer.getWidth();
-        int h = clockLayoutContainer.getHeight();
-
-        float scaledWidth = clockLayout.getScaledWidth();
-        float scaledHeight = clockLayout.getScaledHeight();
-
-        int rxpos = (int) (w - scaledWidth);
-        int rypos = (int) (h - scaledHeight);
-
-        Random random = new Random();
-        int i1, i2;
-
-        float offsetX = (clockLayout.getWidth() - scaledWidth) / 2.0f;
-        float offsetY = (clockLayout.getHeight() - scaledHeight) / 2.0f;
-
-        if (Utility.isPlugged(mContext)) {
-            i1 = (rxpos > 0) ? random.nextInt(rxpos) : 0;
-            i2 = (rypos > 0) ? random.nextInt(rypos) : 0;
-        } else {
-            int maxDelta = Utility.dpToPx(mContext, 30);
-            float currentLogicalX = clockLayout.getX() + offsetX;
-            float currentLogicalY = clockLayout.getY() + offsetY;
-            i1 = (int) to_range(currentLogicalX + (random.nextInt(maxDelta * 2 + 1) - maxDelta), 0, rxpos);
-            i2 = (int) to_range(currentLogicalY + (random.nextInt(maxDelta * 2 + 1) - maxDelta), 0, rypos);
-        }
-
-        i1 -= (int) offsetX;
-        i2 -= (int) offsetY;
-        clockLayout.animate().setDuration(screen_transition_animation_duration).x(i1).y(i2);
+        // Fixed layout for the Android 6 bedside build: no random repositioning.
+        centerClockLayout();
     }
 
     private float to_range(float value, float min, float max) {
