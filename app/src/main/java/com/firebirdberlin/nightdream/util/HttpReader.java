@@ -24,6 +24,7 @@ import android.net.NetworkCapabilities;
 import android.util.Log;
 
 import com.firebirdberlin.nightdream.BuildConfig;
+import com.firebirdberlin.nightdream.R;
 
 import java.io.BufferedReader;
 import java.io.DataInputStream;
@@ -38,9 +39,24 @@ import java.net.SocketTimeoutException;
 import java.net.URL;
 import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
+import java.security.KeyStore;
+import java.security.cert.Certificate;
+import java.security.cert.CertificateException;
+import java.security.cert.CertificateFactory;
+import java.security.cert.X509Certificate;
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.net.ssl.HttpsURLConnection;
+import javax.net.ssl.SSLContext;
+import javax.net.ssl.SSLSocketFactory;
+import javax.net.ssl.TrustManager;
+import javax.net.ssl.TrustManagerFactory;
+import javax.net.ssl.X509TrustManager;
 
 public class HttpReader {
     private static final String TAG = HttpReader.class.getSimpleName();
+    private static SSLSocketFactory extendedSslSocketFactory = null;
 
     private final static int READ_TIMEOUT = 10000;
     private final static int CONNECT_TIMEOUT = 10000;
@@ -203,6 +219,12 @@ public class HttpReader {
         try {
             URL url = new URL(urlString);
             HttpURLConnection urlConnection = (HttpURLConnection) url.openConnection();
+            if (urlConnection instanceof HttpsURLConnection) {
+                SSLSocketFactory factory = getExtendedSslSocketFactory(context);
+                if (factory != null) {
+                    ((HttpsURLConnection) urlConnection).setSSLSocketFactory(factory);
+                }
+            }
             String userAgent = "NightDream/" + BuildConfig.VERSION_NAME
                     + " (https://github.com/firebirdberlin/NightDream; stefan.fruhner@googlemail.com)";
             Log.i(TAG, "userAgent: " + userAgent);
@@ -230,6 +252,115 @@ public class HttpReader {
         // the body can be large (and logcat truncates long lines): log only its size
         Log.i(TAG, "responseText length: " + responseText.length());
         return responseText;
+    }
+
+    private static X509TrustManager findX509TrustManager(TrustManager[] managers) {
+        if (managers == null) return null;
+        for (TrustManager manager : managers) {
+            if (manager instanceof X509TrustManager) {
+                return (X509TrustManager) manager;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Android 6 ships with an outdated list of system CAs. Some weather/geocoding
+     * endpoints use newer roots (ISRG Root X1, HARICA RootCA 2015), so we combine
+     * the system trust store with the roots bundled in res/raw for this legacy build.
+     */
+    private static synchronized SSLSocketFactory getExtendedSslSocketFactory(Context context) {
+        if (extendedSslSocketFactory != null) {
+            return extendedSslSocketFactory;
+        }
+        try {
+            TrustManagerFactory systemFactory = TrustManagerFactory.getInstance(
+                    TrustManagerFactory.getDefaultAlgorithm());
+            systemFactory.init((KeyStore) null);
+            final X509TrustManager systemManager =
+                    findX509TrustManager(systemFactory.getTrustManagers());
+
+            KeyStore extraStore = KeyStore.getInstance(KeyStore.getDefaultType());
+            extraStore.load(null, null);
+            CertificateFactory certificateFactory = CertificateFactory.getInstance("X.509");
+            int[] certificateResources = new int[]{
+                    R.raw.isrg_root_x1,
+                    R.raw.harica_root_ca_2015
+            };
+            for (int i = 0; i < certificateResources.length; i++) {
+                try (InputStream in = context.getResources().openRawResource(certificateResources[i])) {
+                    Certificate certificate = certificateFactory.generateCertificate(in);
+                    extraStore.setCertificateEntry("nightdream_extra_ca_" + i, certificate);
+                } catch (Exception e) {
+                    Log.w(TAG, "Could not load bundled CA resource " + certificateResources[i], e);
+                }
+            }
+            TrustManagerFactory extraFactory = TrustManagerFactory.getInstance(
+                    TrustManagerFactory.getDefaultAlgorithm());
+            extraFactory.init(extraStore);
+            final X509TrustManager extraManager =
+                    findX509TrustManager(extraFactory.getTrustManagers());
+
+            X509TrustManager combinedManager = new X509TrustManager() {
+                @Override
+                public void checkClientTrusted(X509Certificate[] chain, String authType)
+                        throws CertificateException {
+                    if (systemManager != null) {
+                        systemManager.checkClientTrusted(chain, authType);
+                    } else if (extraManager != null) {
+                        extraManager.checkClientTrusted(chain, authType);
+                    }
+                }
+
+                @Override
+                public void checkServerTrusted(X509Certificate[] chain, String authType)
+                        throws CertificateException {
+                    CertificateException firstError = null;
+                    if (systemManager != null) {
+                        try {
+                            systemManager.checkServerTrusted(chain, authType);
+                            return;
+                        } catch (CertificateException e) {
+                            firstError = e;
+                        }
+                    }
+                    if (extraManager != null) {
+                        try {
+                            extraManager.checkServerTrusted(chain, authType);
+                            return;
+                        } catch (CertificateException e) {
+                            if (firstError == null) firstError = e;
+                        }
+                    }
+                    throw firstError != null
+                            ? firstError
+                            : new CertificateException("No trust manager accepted the server certificate");
+                }
+
+                @Override
+                public X509Certificate[] getAcceptedIssuers() {
+                    List<X509Certificate> issuers = new ArrayList<>();
+                    if (systemManager != null) {
+                        for (X509Certificate cert : systemManager.getAcceptedIssuers()) {
+                            issuers.add(cert);
+                        }
+                    }
+                    if (extraManager != null) {
+                        for (X509Certificate cert : extraManager.getAcceptedIssuers()) {
+                            issuers.add(cert);
+                        }
+                    }
+                    return issuers.toArray(new X509Certificate[0]);
+                }
+            };
+
+            SSLContext sslContext = SSLContext.getInstance("TLS");
+            sslContext.init(null, new TrustManager[]{combinedManager}, null);
+            extendedSslSocketFactory = sslContext.getSocketFactory();
+        } catch (Exception e) {
+            Log.e(TAG, "Could not create extended SSL context", e);
+        }
+        return extendedSslSocketFactory;
     }
 
     private void createLockFile(File lockFileToCreate) {
