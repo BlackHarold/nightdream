@@ -1420,7 +1420,9 @@ public class NightDreamUI {
 
     private void centerClockLayout() {
         clockLayout.setTranslationX(0);
-        clockLayout.setTranslationY(0);
+        if (clockLayoutContainer != null) {
+            clockLayoutContainer.centerClockAboveRadioBar();
+        }
         clockLayout.invalidate();
     }
 
