@@ -6,6 +6,10 @@
 Проверен на **Lenovo TAB 2 A10-70L** (Android 6.0, 10,1″, 1920×1200), без сервисов
 Google используется сборка `noGms`.
 
+История официальных прошивок Lenovo для этой модели (Android 4.4 → 5.0 → 6.0),
+даты выхода и как обновить планшет до Android 6, если он ещё не обновлён, —
+[в посте на 4PDA](https://4pda.to/forum/index.php?showtopic=687227&st=7720#entry146594906).
+
 ![Главный экран](docs/android6/screenshot-clock.png)
 
 <img src="docs/android6/screenshot-portrait.png" width="320" alt="Вертикальная ориентация">
@@ -21,7 +25,10 @@ The tested device is a Lenovo TAB 2 A10-70L (Android 6.0, 1920×1200) running th
 bundled legacy CA certificates, manual weather city selection, a bold centred clock
 with a persistent radio bar (transport controls on the left, scrollable station
 buttons in the middle, “+” on the right), up to 12 radio slots with 8 preloaded
-non-stop stations, and a few Android 6 stability fixes. See
+non-stop stations, and a few Android 6 stability fixes. Lenovo firmware history
+and Android 6 update notes are collected in
+[this 4PDA post](https://4pda.to/forum/index.php?showtopic=687227&st=7720#entry146594906)
+(in Russian). See
 [Releases](https://github.com/BlackHarold/nightdream/releases) for the sideloadable
 APK. Licensed under **GPL-3.0**, same as upstream. Screenshots are in
 [`docs/android6`](docs/android6).
